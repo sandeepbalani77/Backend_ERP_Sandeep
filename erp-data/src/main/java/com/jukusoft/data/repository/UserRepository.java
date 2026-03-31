@@ -40,7 +40,9 @@ public class UserRepository extends AbstractMySQLRepository {
             return;
         }
 
-        getMySQLDatabase().getRow("SELECT * FROM `" + getMySQLDatabase().getTableName("users") + "` WHERE `userID` = '" + userID + "';", res -> {
+        JsonArray params = new JsonArray();
+        params.add(userID);
+        getMySQLDatabase().getRow("SELECT * FROM `" + getMySQLDatabase().getTableName("users") + "` WHERE `userID` = ?;", params, res -> {
             if (!res.succeeded()) {
                 handler.handle(Future.failedFuture(res.cause()));
                 return;
@@ -102,6 +104,7 @@ public class UserRepository extends AbstractMySQLRepository {
 
             if (res.result().getNumRows() == 0) {
                 handler.handle(Future.failedFuture("UserRepository::checkPassword user doesnt exists."));
+                return;
             }
 
             //get row

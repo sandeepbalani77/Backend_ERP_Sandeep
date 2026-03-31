@@ -43,8 +43,12 @@ public class DefaultApiGateway implements ApiGateway {
         this.eventBus = vertx.eventBus();
 
         //register codec for api request & response message
-        eventBus.registerDefaultCodec(ApiRequest.class, new ApiRequestCodec());
-        eventBus.registerDefaultCodec(ApiResponse.class, new ApiResponseCodec());
+        try {
+            eventBus.registerDefaultCodec(ApiRequest.class, new ApiRequestCodec());
+            eventBus.registerDefaultCodec(ApiResponse.class, new ApiResponseCodec());
+        } catch (IllegalStateException e) {
+            // Codecs already registered
+        }
     }
 
     @Override
