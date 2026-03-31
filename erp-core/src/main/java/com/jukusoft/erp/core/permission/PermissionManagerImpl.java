@@ -3,36 +3,30 @@ package com.jukusoft.erp.core.permission;
 import com.jukusoft.data.repository.GroupRepository;
 import com.jukusoft.data.repository.PermissionRepository;
 import com.jukusoft.erp.lib.permission.PermissionManager;
-import io.vertx.core.Future;
-import io.vertx.ext.sync.Sync;
+import com.jukusoft.erp.lib.permission.PermissionService;
+import io.vertx.core.json.JsonArray;
 
 public class PermissionManagerImpl implements PermissionManager {
 
     protected PermissionRepository permissionRepository = null;
-
-    protected long PERMISSION_TIMEOUT = 500;
+    protected PermissionService permissionService = null;
 
     public PermissionManagerImpl (GroupRepository groupRepository, PermissionRepository permissionRepository) {
         this.permissionRepository = permissionRepository;
     }
 
+    public void setPermissionService(PermissionService permissionService) {
+        this.permissionService = permissionService;
+    }
+
     @Override
-    @Deprecated
     public boolean hasPermission(long userID, String permissionName) {
-        //synchronize asynchronous handler
-        /*return Sync.awaitResult(h -> {
-            permissionRepository.listPermissionsByUser(userID, res -> {
-                if (!res.succeeded()) {
-                    h.handle(Future.failedFuture(res.cause()));
-                    return;
-                }
+        if (this.permissionService == null) {
+            throw new IllegalStateException("PermissionService has not been set on PermissionManagerImpl.");
+        }
 
-                boolean hasPermission = res.result().contains(permissionName);
-                h.handle(Future.succeededFuture(hasPermission));
-            });
-        });*/
-
-        throw new UnsupportedOperationException("method isnt supported any longer.");
+        JsonArray permissions = this.permissionService.listUserPermissions(userID);
+        return permissions != null && permissions.contains(permissionName);
     }
 
 }

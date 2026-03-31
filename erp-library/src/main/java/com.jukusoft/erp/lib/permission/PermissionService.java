@@ -65,7 +65,9 @@ public class PermissionService implements IService {
 
 
         //load permissions from database
-        JsonArray rows = database.listRowsAsArray("SELECT * FROM `{prefix}group_permissions` WHERE `groupID` = '" + groupID + "'; ");
+        JsonArray params = new JsonArray();
+        params.add(groupID);
+        JsonArray rows = database.listRowsAsArray("SELECT * FROM `{prefix}group_permissions` WHERE `groupID` = ?; ", params);
 
         //cache rows
         this.groupPermCache.putArray("group-permission-states-" + groupID, rows);
@@ -136,7 +138,9 @@ public class PermissionService implements IService {
         }
 
         //execute sql query to list rows of table
-        List<JsonObject> rows = database.listRows("SELECT * FROM `" + database.getTableName("group_members") + "` WHERE `userID` = '" + userID + "'; ");
+        JsonArray params = new JsonArray();
+        params.add(userID);
+        List<JsonObject> rows = database.listRows("SELECT * FROM `{prefix}group_members` WHERE `userID` = ?; ", params);
 
         //create new json array
         JsonArray groups = new JsonArray();

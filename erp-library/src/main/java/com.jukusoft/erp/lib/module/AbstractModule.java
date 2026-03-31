@@ -613,7 +613,7 @@ public abstract class AbstractModule implements IModule {
                     errorResult.setStatusCode(StatusCode.INTERNAL_SERVER_ERROR);
 
                     //send error message
-                    event.reply(res);
+                    event.reply(errorResult);
 
                     return;
                 }

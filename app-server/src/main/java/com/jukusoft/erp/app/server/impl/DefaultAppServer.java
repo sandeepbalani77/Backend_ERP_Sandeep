@@ -183,8 +183,13 @@ public class DefaultAppServer implements AppServer {
         this.eventBus = vertx.eventBus();
 
         //register codec for api request & response message
-        eventBus.registerDefaultCodec(ApiRequest.class, new ApiRequestCodec());
-        eventBus.registerDefaultCodec(ApiResponse.class, new ApiResponseCodec());
+        try {
+            eventBus.registerDefaultCodec(ApiRequest.class, new ApiRequestCodec());
+            eventBus.registerDefaultCodec(ApiResponse.class, new ApiResponseCodec());
+        } catch (IllegalStateException e) {
+            // Codecs already registered (e.g., by ERPServer/DefaultApiGateway in the same Vert.x instance)
+            logger.info("codec_registration", "Default codecs already registered, skipping.");
+        }
 
         //create new session manager
         this.sessionManager = SessionManager.createHzMapSessionManager(this.hazelcastInstance);
@@ -196,7 +201,8 @@ public class DefaultAppServer implements AppServer {
         this.context = new AppContextImpl(this.vertx, this.logger, this.hazelcastInstance, this.sessionManager, this.dbManager, this.cacheManager, new PermissionManager() {
             @Override
             public boolean hasPermission(long userID, String permissionName) {
-                throw new IllegalStateException("no permission manager set yet.");
+                logger.warn("permission_check", "PermissionManager not yet initialized, denying permission '" + permissionName + "' for user " + userID);
+                return false;
             }
         }, this.permissionService);
 
